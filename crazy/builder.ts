@@ -1,6 +1,6 @@
 import fs from 'fs-extra';
 import path from 'path';
-import { shrinkwrapManifest } from './manifest.ts';
+import { shrinkwrapManifest } from './manifest';
 import { spawn, SpawnOptions } from 'child_process';
 import { Command } from 'commander';
 import { pathToFileURL } from 'node:url';
@@ -143,7 +143,7 @@ async function main() {
 
     let destvol = path.join(WASMER.volume, destdir);
 
-    if (!o.continue) {
+    if (!(o.continue && isDir(destvol))) {
         console.log(`${srcdir} --> ${destdir}`);
         fs.emptyDirSync(destvol)
         await copyDirSkippingLake(srcdir, destvol);
@@ -159,8 +159,10 @@ async function main() {
 
     await shrinkwrap(buildvol, o.forceToml);
 
+    let lakeFlags = (process.env['LAKE_FLAGS'] ?? '').split(/\s+/).filter(x => x);
+
     await runWasmer(builddir, 'bin/lake.wasm', [
-        '--no-ansi', 'build', '--no-cache', '--packages=lake-manifest.json', target+':leanArts'
+        ...lakeFlags, 'build', '--packages=lake-manifest.json', target+':leanArts'
     ])
 
     await packBuiltArtifacts(buildvol);
