@@ -107,14 +107,14 @@ both: $(LEAN_BIN) $(LAKE_BIN)
 $(LEAN_BIN): $(addprefix obj/,$(SRC_LEAN_CPP:.cpp=.o)) $(LEAN_ARCHIVE)
 	-@$(make-rec) lib/export-symbols.txt
 	@mkdir -p $(dir $@)
-	clang++ -o bin/lean --std=c++20 $< $(LDFLAGS)
+	clang++ -o bin/lean --std=c++20 $+ $(LDFLAGS)
 
 	@if [ -e bin/lean.wasm ] && [ -e build-wasmer-fs/usr/bin/lean ] ; then \
 	  cp bin/lean.wasm build-wasmer-fs/usr/bin/lean ; fi    # this is easy to forget and it bites
 
 $(LAKE_BIN): $(addprefix obj/,$(SRC_LAKE_C:.c=.o)) $(LEAN_ARCHIVE)
 	@mkdir -p $(dir $@)
-	clang++ -o bin/lake --std=c++20 $< $(LDFLAGS)
+	clang++ -o bin/lake --std=c++20 $+ $(LDFLAGS)
 
 $(LEAN_ARCHIVE): $(OBJ)
 	@mkdir -p $(dir $@)
