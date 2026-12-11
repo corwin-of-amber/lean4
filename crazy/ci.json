@@ -43,11 +43,11 @@
         },
         "lean": {
             ".": [
-                "LEAN_REPO=${LEAN_REPO:-https://github.com/corwin-of-amber/lean4.git}",
-                "LEAN_BRANCH=${LEAN_BRANCH:-crazy-4.34.0}",
+                "LEAN_REPO=https://github.com/corwin-of-amber/lean4.git",
+                "LEAN_BRANCH=crazy-4.36.0",
                 "WASI_SDK=/opt/wasi-sdk-33",
                 "WASIX_LIBC=/opt/wasix-libc-2026/exnref-ehpic",
-                "J=${J:-2}",
+                "J=2",
                 "mkdir -p lean4", "cd lean4"
             ],
             "get": [
@@ -55,12 +55,13 @@
             ],
             "build": {
                 "native": [
-                    "cmake --preset release -DLEAN_SPECIAL_VERSION_DESC=$(python3 crazy/configure.py --special-version)",
+                    "cmake --preset release",
                     "make -C build/release -j$J"
                 ],
                 "wasm": [
                     "cd crazy", "npm i", "cd ..",
-                    "WASI_KIT=native=false wasi-kit make -f crazy.makefile BACKEND=wasm DLSYM=dyn -j$J"
+                    "WASI_KIT=native=false",
+                    "wasi-kit make -f crazy.makefile BACKEND=wasm -j$J"
                 ],
                 "wasm-lib": [
                     "make -f crazy.makefile lib-init-wasm",
@@ -74,6 +75,7 @@
             "test": {
                 ".": ["cd .."],
                 "scribble": [
+                    "LAKE_FLAGS=--no-ansi",
                     "git clone --depth 1 git@github.com:corwin-of-amber/Robo.git scribble",
                     "cd scribble",
                       "../lean4/build/release/stage1/bin/lake build --packages=package-overrides.json --no-build",
